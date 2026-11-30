@@ -5,7 +5,7 @@ import json, os, subprocess, sys, tempfile
 HEAD = "38;2;122;162;200"   # steel accent for section titles
 KEY = "38;2;108;118;150"    # labels
 VAL = "38;2;169;177;214"    # values
-W = 18                      # label column width
+W = 20                      # label column width
 
 
 def section(title):
@@ -25,6 +25,44 @@ def m(type_, key, fmt=None, **opts):
     return d
 
 
+def read(path, default=""):
+    try:
+        return open(path).read().strip()
+    except OSError:
+        return default
+
+
+def tidy(name):
+    for junk in ("(R)", "(TM)", "(tm)", "CPU", "Processor"):
+        name = name.replace(junk, "")
+    return " ".join(name.split("@")[0].split())
+
+
+def board():
+    vendor = read("/sys/class/dmi/id/board_vendor")
+    vendor = {"ASUSTeK COMPUTER INC.": "ASUS", "Micro-Star International Co., Ltd.": "MSI",
+              "Gigabyte Technology Co., Ltd.": "Gigabyte"}.get(vendor, vendor)
+    return row("Motherboard", f"{vendor} {read('/sys/class/dmi/id/board_name')}".strip())
+
+
+def cpu():
+    info = read("/proc/cpuinfo")
+    name = next((l.split(":", 1)[1] for l in info.splitlines() if l.startswith("model name")), "?")
+    cores = len({l for l in info.splitlines() if l.startswith("core id")}) or "?"
+    threads = os.cpu_count()
+    ghz = int(read("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq", "0")) / 1e6
+    text = f"{tidy(name)}  {cores}C/{threads}T"
+    if ghz:
+        text += f" @ {ghz:.2f} GHz"
+    for hw in os.listdir("/sys/class/hwmon"):
+        if read(f"/sys/class/hwmon/{hw}/name") in ("coretemp", "k10temp"):
+            t = read(f"/sys/class/hwmon/{hw}/temp1_input")
+            if t:
+                text += ", {#32}" + f"{int(t) / 1000:.0f}°C"
+            break
+    return row("CPU", text)
+
+
 def drives():
     try:
         out = subprocess.run(["lsblk", "-dJb", "-o", "NAME,TYPE,TRAN,MODEL,SIZE,ROTA"],
@@ -38,7 +76,7 @@ def drives():
         model = d["model"].replace("_", " ").strip().replace("{", "").replace("}", "")
         size = d["size"] / 1e12
         size = f"{size:.1f} TB" if size >= 1 else f"{d['size'] / 1e9:.0f} GB"
-        kind = (d.get("tran") or "").upper() or ("HDD" if d.get("rota") else "SSD")
+        kind = (d.get("tran") or "").upper().replace("NVME", "NVMe") or ("HDD" if d.get("rota") else "SSD")
         rows.append(row("Drive", f"{model}  ({size}, {kind})"))
     return rows
 
@@ -53,9 +91,9 @@ modules = [
     m("uptime", "Uptime"),
     "break",
     section("Hardware"),
-    m("board", "Motherboard", "{vendor} {name}"),
+    board(),
     m("bios", "BIOS", "{version} ({date})"),
-    m("cpu", "CPU", "{name}  {cores-physical}C/{cores-logical}T @ {freq-max}{?temperature}, {temperature}{?}", temp=True),
+    cpu(),
     m("gpu", "GPU", "{name}  {dedicated-total} VRAM, driver {driver}{?temperature}, {temperature}{?}", temp=True, driverSpecific=True),
     m("memory", "Memory", "{used} / {total} ({percentage})"),
     m("swap", "Swap", "{used} / {total}"),
@@ -74,7 +112,7 @@ modules = [
 
 config = {
     "logo": {"type": "none"},
-    "display": {"separator": "", "key": {"width": W},
+    "display": {"separator": "", "fraction": {"ndigits": 0}, "temp": {"ndigits": 0}, "key": {"width": W},
                 "color": {"keys": KEY, "output": VAL}},
     "modules": modules,
 }
