@@ -7,7 +7,7 @@ import QtQuick
 // Tailscale + backup status, media controls). Toggle with:  qs ipc call hud toggle
 ShellRoot {
     id: root
-    property bool shown: true
+    property bool shown: false   // summon-only: hidden at login, Meta+Shift+H to toggle
 
     IpcHandler {
         target: "hud"
