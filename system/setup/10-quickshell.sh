@@ -22,5 +22,8 @@ runu kwriteconfig6 --file kglobalshortcutsrc \
   --group services --group steel-hud-toggle.desktop --key _launch "Meta+Shift+H"
 runu kbuildsycoca6 >/dev/null 2>&1 || true
 
-echo "✓ Steel HUD running. Toggle with Meta+Shift+H  (or: quickshell ipc call hud toggle)"
+echo "✓ Steel HUD installed."
+echo "  Toggle now:   quickshell ipc call hud toggle"
+echo "  Meta+Shift+H: works after the next logout/login (kglobalaccel lives in"
+echo "                kwin_wayland and only loads file-written shortcuts at login)."
 echo "  logs: journalctl --user -u steel-hud -f"
