@@ -18,6 +18,7 @@ cd ~/dotfiles && ./install.sh        # or just: stow fish starship
 | `just` | `~/justfile`: `just update`, `just clean`, `just snapshots`, `just backup-status`, … |
 | `wallrot` | Wallpaper Engine "Steel" playlist: scores previews (dark/cool/muted), Meta+Alt+W next, Meta+Alt+Shift+W ban, `wallrot keep`/`status`/`scan` |
 | `vscode-theme/` | Steel VS Code color theme, packaged + installed by `vscode-theme/install.sh` |
+| `quickshell` | Steel HUD — right-edge Quickshell overlay (CPU/GPU rings, RAM/VRAM, disk, net, Tailscale + backup status, media controls). Installed by `system/setup/10-quickshell.sh`; toggle `Meta+Shift+H` |
 | `theme/` | Plasma look (`apply.sh`); `gtk.sh` gives libadwaita + Flatpak apps the Steel colors |
 | `system/` | Root setup scripts, keyd config, `95snapboot` dracut module (boot read-only btrfs snapshots from GRUB via tmpfs overlay), `07-nvidia-initramfs.sh` (auto-rebuild initramfs + notify after NVIDIA/kernel updates) |
 
