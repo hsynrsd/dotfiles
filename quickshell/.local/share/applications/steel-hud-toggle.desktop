@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Toggle Steel HUD
-Comment=Show/hide the Quickshell Steel HUD
-Exec=quickshell ipc call hud toggle
-Icon=utilities-system-monitor
-NoDisplay=true
-StartupNotify=false
-X-KDE-GlobalAccel-CommandShortcut=true
