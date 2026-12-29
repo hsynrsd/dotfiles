@@ -22,17 +22,17 @@ k --file kwinrc --group Round-Corners --key InactiveOutlineColor "49,50,68"
 # ── Alt+Tab: thumbnail grid ──
 k --file kwinrc --group TabBox --key LayoutName thumbnail_grid
 
-# ── Fonts: JetBrains Mono Nerd Font everywhere ──
-UI="JetBrainsMono Nerd Font Propo,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+# ── Fonts: Inter for the UI, JetBrains Mono Nerd Font for monospace ──
+UI="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 k --file kdeglobals --group General --key font "$UI"
 k --file kdeglobals --group General --key menuFont "$UI"
 k --file kdeglobals --group General --key toolBarFont "$UI"
-k --file kdeglobals --group General --key smallestReadableFont "JetBrainsMono Nerd Font Propo,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+k --file kdeglobals --group General --key smallestReadableFont "Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 k --file kdeglobals --group General --key fixed "JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-k --file kdeglobals --group WM --key activeFont "JetBrainsMono Nerd Font Propo,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1,SemiBold"
-gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font Propo 10'
+k --file kdeglobals --group WM --key activeFont "Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1,SemiBold"
+gsettings set org.gnome.desktop.interface font-name 'Inter 10'
 gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10'
-gsettings set org.gnome.desktop.interface document-font-name 'JetBrainsMono Nerd Font Propo 10'
+gsettings set org.gnome.desktop.interface document-font-name 'Inter 10'
 k --file kdeglobals --group General --key XftAntialias true
 k --file kdeglobals --group General --key XftHintStyle hintslight
 k --file kdeglobals --group General --key XftSubPixel rgb

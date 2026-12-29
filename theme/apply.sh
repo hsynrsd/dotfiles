@@ -13,14 +13,23 @@ mkdir -p ~/.local/share/color-schemes ~/.icons
 cp $A/color-schemes/CatppuccinMochaSteel.colors ~/.local/share/color-schemes/
 plasma-apply-colorscheme CatppuccinMochaSteel
 plasma-apply-desktoptheme breeze-dark
-/usr/libexec/plasma-changeicons Papirus-Dark
+# Icons: Tela grey (user install, fetched once)
+if [ ! -d ~/.local/share/icons/Tela-grey-dark ]; then
+  tmp=$(mktemp -d)
+  git clone -q --depth 1 https://github.com/vinceliuice/Tela-icon-theme "$tmp" && "$tmp/install.sh" grey >/dev/null || true
+  rm -rf "$tmp"
+fi
+ICONS=Tela-grey-dark; [ -d ~/.local/share/icons/$ICONS ] || ICONS=Papirus-Dark
+/usr/libexec/plasma-changeicons $ICONS
 
 # Wallpapers (desktop + lock screen)
 mkdir -p $WP
 for f in $WALLS; do
   [ -f $WP/$f ] || curl -fsSL -o $WP/$f https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/master/$f
 done
-plasma-apply-wallpaperimage $WP/$DEFAULT_WALL
+# Leave the desktop alone if Wallpaper Engine is already in use
+grep -q '^wallpaperplugin=com.github.captsilver.wallpaperEngineKde' ~/.config/plasma-org.kde.plasma.desktop-appletsrc 2>/dev/null \
+  || plasma-apply-wallpaperimage $WP/$DEFAULT_WALL
 kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WP/$DEFAULT_WALL"
 
 # KWin: stronger blur, smooth animations, centered new windows
@@ -87,8 +96,8 @@ kwriteconfig6 $R --key InactiveSecondOutlineThickness 0
 kwriteconfig6 --file kwinrc --group Plugins --key kwin4_effect_shapecornersEnabled true
 qdbus-qt6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
 
-# ── Desktop widgets (clock, CPU/GPU/RAM, network); plasmashell restart loads them ──
-qdbus-qt6 org.kde.plasmashell /PlasmaShell evaluateScript "$(cat desktop-widgets.js)"
+# Desktop widgets are off by default. To add the clock, CPU/GPU/RAM rings and network graph:
+#   qdbus-qt6 org.kde.plasmashell /PlasmaShell evaluateScript "$(cat desktop-widgets.js)"  (then restart plasmashell)
 
 ./extras.sh
 ./gtk.sh
